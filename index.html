@@ -110,7 +110,6 @@ dialog::backdrop { background: var(--bg) }
       <button type="button" id="f-new" data-f="new" aria-pressed="false">New series</button>
       <button type="button" id="f-tlv" data-f="tlv" aria-pressed="false">Tel Aviv</button>
       <button type="button" id="f-pop" data-f="pop" aria-pressed="false">Pop icons</button>
-      <button type="button" id="f-nn" data-f="nn" aria-pressed="false">New new series</button>
     </div>
     <div class="grid" id="works"></div>
   </section>
@@ -143,7 +142,7 @@ dialog::backdrop { background: var(--bg) }
 </dialog>
 
 <script>
-const V = "20261202b";
+const V = "20261202c";
 const WORKS = [
   { id: "n0002", t: "New series, no. 1", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
   { id: "n0003", t: "New series, no. 2", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
@@ -159,6 +158,7 @@ const WORKS = [
   { id: "n0013", t: "New series, no. 12", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
   { id: "n0014", t: "New series, no. 13", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
   { id: "n0015", t: "New series, no. 14", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
+  { id: "n0016", t: "New new series, no. 1", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
   { id: "n0017", t: "New series, no. 15", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
   { id: "n0018", t: "New series, no. 16", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
   { id: "n0019", t: "New series, no. 17", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
@@ -181,8 +181,7 @@ const WORKS = [
   { id: "4588861608", t: "Postcards from Tel Aviv", m: "Acrylic on canvas", s: "Set of three, 7 × 7 cm each", c: "tlv" },
   { id: "4594359222", t: "90s Icons", m: "Acrylic on canvas", s: "Set of three, 7 × 7 cm each", c: "pop" },
   { id: "4588249037", t: "Living in Kitch", m: "Acrylic on canvas", s: "Set of three, 7 × 7 cm each", c: "pop" },
-  { id: "4592448644", t: "Mini Pop", m: "Acrylic on canvas", s: "7 cm", c: "pop" },
-  { id: "n0016", t: "New new series, no. 1", m: "Acrylic on canvas", s: "15 × 15 cm", c: "nn" }
+  { id: "4592448644", t: "Mini Pop", m: "Acrylic on canvas", s: "7 cm", c: "pop" }
 ];
 const works = document.getElementById("works");
 const detail = w => [w.m, w.s].filter(Boolean).join(", ");
@@ -190,10 +189,9 @@ let visible = WORKS;
 
 function render(filter) {
   const base = filter === "all" ? WORKS : WORKS.filter(w => w.c === filter);
-  // Newest first; the New new series group stays last, in its own block.
-  visible = [...base.filter(w => w.c !== "nn").reverse(), ...base.filter(w => w.c === "nn")];
-  const firstNn = visible.findIndex(w => w.c === "nn");
-  works.innerHTML = visible.map((w, i) => (w.c === "nn" && i === firstNn ? `<h2 class="group-title">New new series</h2>` : "") + `
+  // Newest first.
+  visible = [...base].reverse();
+  works.innerHTML = visible.map((w, i) => `
     <figure class="work">
       <button class="pic" type="button" data-i="${i}" aria-label="View ${w.t} larger">
         <img src="img/w900/${w.id}.jpg?v=${V}" alt="${w.t}. ${detail(w)}." loading="${i < 6 ? "eager" : "lazy"}">

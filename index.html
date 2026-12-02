@@ -143,7 +143,7 @@ dialog::backdrop { background: var(--bg) }
 </dialog>
 
 <script>
-const V = "20261202a";
+const V = "20261202b";
 const WORKS = [
   { id: "n0002", t: "New series, no. 1", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
   { id: "n0003", t: "New series, no. 2", m: "Acrylic on canvas", s: "15 × 15 cm", c: "new" },
@@ -189,8 +189,11 @@ const detail = w => [w.m, w.s].filter(Boolean).join(", ");
 let visible = WORKS;
 
 function render(filter) {
-  visible = filter === "all" ? WORKS : WORKS.filter(w => w.c === filter);
-  works.innerHTML = visible.map((w, i) => (w.c === "nn" ? `<h2 class="group-title">New new series</h2>` : "") + `
+  const base = filter === "all" ? WORKS : WORKS.filter(w => w.c === filter);
+  // Newest first; the New new series group stays last, in its own block.
+  visible = [...base.filter(w => w.c !== "nn").reverse(), ...base.filter(w => w.c === "nn")];
+  const firstNn = visible.findIndex(w => w.c === "nn");
+  works.innerHTML = visible.map((w, i) => (w.c === "nn" && i === firstNn ? `<h2 class="group-title">New new series</h2>` : "") + `
     <figure class="work">
       <button class="pic" type="button" data-i="${i}" aria-label="View ${w.t} larger">
         <img src="img/w900/${w.id}.jpg?v=${V}" alt="${w.t}. ${detail(w)}." loading="${i < 6 ? "eager" : "lazy"}">
